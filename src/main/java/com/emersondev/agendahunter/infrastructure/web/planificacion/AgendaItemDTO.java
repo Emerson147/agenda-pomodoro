@@ -1,6 +1,9 @@
 package com.emersondev.agendahunter.infrastructure.web.planificacion;
-import java.util.UUID;
+
 import lombok.Data;
+
+import java.util.UUID;
+
 @Data
 public class AgendaItemDTO {
     private UUID id;
@@ -11,4 +14,7 @@ public class AgendaItemDTO {
     private String horaProgramada;
     private Integer pomodorosEstimados;
     private Integer pomodorosReales;
+    private Boolean cicloEnCurso;
+    private Integer seriesTotales;
+    private Integer seriesCompletadas;
 }

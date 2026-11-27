@@ -4,19 +4,36 @@ import com.emersondev.agendahunter.domain.exception.DomainException;
 import lombok.Getter;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
 @Getter
 public class CalendarioSiembra {
-    private UUID id;
-    private UUID practicanteId;
-    private LocalDate fecha;
-    private List<Recordatorio> recordatorios;
-    private List<TareaEnfoque> tareasEnfoque;
-    private List<RutinaDiaria> rutinasDiarias;
-    private List<Reflexion> reflexiones;
+    private final UUID id;
+    private final UUID practicanteId;
+    private final LocalDate fecha;
+    private final List<Recordatorio> recordatorios;
+    private final List<TareaEnfoque> tareasEnfoque;
+    private final List<RutinaDiaria> rutinasDiarias;
+    private final List<Reflexion> reflexiones;
     private boolean diaCerrado;
+
+    public List<Recordatorio> getRecordatorios() {
+        return Collections.unmodifiableList(this.recordatorios);
+    }
+
+    public List<TareaEnfoque> getTareasEnfoque() {
+        return Collections.unmodifiableList(this.tareasEnfoque);
+    }
+
+    public List<RutinaDiaria> getRutinasDiarias() {
+        return Collections.unmodifiableList(this.rutinasDiarias);
+    }
+
+    public List<Reflexion> getReflexiones() {
+        return Collections.unmodifiableList(this.reflexiones);
+    }
 
     public CalendarioSiembra(UUID practicanteId, LocalDate fecha) {
         if (practicanteId == null) throw new IllegalArgumentException("El practicanteId es obligatorio");
@@ -92,6 +109,27 @@ public class CalendarioSiembra {
             throw DomainException.conflict("La rutina ya está planificada en este día.");
         }
         this.rutinasDiarias.add(rutina);
+    }
+
+    public void quitarRecordatorio(UUID recordatorioId) {
+        validarDiaAbierto();
+        if (!this.recordatorios.removeIf(r -> r.getId().equals(recordatorioId))) {
+            throw DomainException.notFound("El recordatorio no está planificado en este día.");
+        }
+    }
+
+    public void quitarTareaEnfoque(UUID tareaId) {
+        validarDiaAbierto();
+        if (!this.tareasEnfoque.removeIf(t -> t.getId().equals(tareaId))) {
+            throw DomainException.notFound("La tarea de enfoque no está planificada en este día.");
+        }
+    }
+
+    public void quitarRutinaDiaria(UUID rutinaId) {
+        validarDiaAbierto();
+        if (!this.rutinasDiarias.removeIf(r -> r.getId().equals(rutinaId))) {
+            throw DomainException.notFound("La rutina diaria no está planificada en este día.");
+        }
     }
 
     public void cerrarDia(List<Reflexion> reflexiones) {

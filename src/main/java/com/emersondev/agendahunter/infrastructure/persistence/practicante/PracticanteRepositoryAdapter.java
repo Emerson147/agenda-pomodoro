@@ -5,14 +5,11 @@ import com.emersondev.agendahunter.domain.repository.PracticanteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Adaptador de Salida.
- * Implementa el contrato dictado por el Dominio y traduce entre el mundo
- * puro de Java y el mundo de Spring/BBDD.
- */
 @Repository
 @RequiredArgsConstructor
 public class PracticanteRepositoryAdapter implements PracticanteRepository {
@@ -21,7 +18,6 @@ public class PracticanteRepositoryAdapter implements PracticanteRepository {
 
     @Override
     public void guardar(Practicante practicante) {
-        // 1. Traducir del Dominio -> JPA Entity
         PracticanteJpaEntity entity = new PracticanteJpaEntity(
                 practicante.getId(),
                 practicante.getNombre(),
@@ -29,34 +25,36 @@ public class PracticanteRepositoryAdapter implements PracticanteRepository {
                 practicante.getPassword(),
                 practicante.getZonaHoraria()
         );
-
-        // 2. Guardar físicamente en BD
         jpaRepository.save(entity);
     }
 
     @Override
     public Optional<Practicante> buscarPorId(UUID id) {
-        // 1. Buscar físicamente en BD
-        return jpaRepository.findById(id)
-                // 2. Traducir de JPA Entity -> Dominio
-                .map(entity -> new Practicante(
-                        entity.getId(),
-                        entity.getNombre(),
-                        entity.getEmail(),
-                        entity.getPassword(),
-                        entity.getZonaHoraria()
-                ));
+        return jpaRepository.findById(id).map(this::toDomain);
     }
 
     @Override
     public Optional<Practicante> buscarPorEmail(String email) {
-        return jpaRepository.findByEmail(email)
-                .map(entity -> new Practicante(
-                        entity.getId(),
-                        entity.getNombre(),
-                        entity.getEmail(),
-                        entity.getPassword(),
-                        entity.getZonaHoraria()
-                ));
+        return jpaRepository.findByEmail(email).map(this::toDomain);
+    }
+
+    @Override
+    public List<Practicante> buscarPorIds(Collection<UUID> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return jpaRepository.findAllById(ids).stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    private Practicante toDomain(PracticanteJpaEntity entity) {
+        return new Practicante(
+                entity.getId(),
+                entity.getNombre(),
+                entity.getEmail(),
+                entity.getPassword(),
+                entity.getZonaHoraria()
+        );
     }
 }

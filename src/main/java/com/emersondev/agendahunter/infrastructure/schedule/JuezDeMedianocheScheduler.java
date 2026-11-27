@@ -13,10 +13,16 @@ public class JuezDeMedianocheScheduler {
 
     private final CerrarDiasGlobalUseCase cerrarDiasGlobalUseCase;
 
-    @Scheduled(cron = "0 0 0 * * ?")
+    // ponytail: single-instance schedule; add ShedLock or PostgreSQL advisory lock when scaling to >1 replica
+    @Scheduled(cron = "0 */15 * * * ?")
     public void ejecutarCierreDiario() {
-        log.info("Iniciando Juez de Medianoche para cerrar los días...");
-        cerrarDiasGlobalUseCase.ejecutar();
-        log.info("Juez de Medianoche finalizado.");
+        try {
+            int cerrados = cerrarDiasGlobalUseCase.ejecutar();
+            if (cerrados > 0) {
+                log.info("Juez de Medianoche cerró {} calendarios vencidos.", cerrados);
+            }
+        } catch (Exception ex) {
+            log.error("Fallo inesperado en JuezDeMedianocheScheduler", ex);
+        }
     }
 }

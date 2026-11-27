@@ -9,4 +9,5 @@ public interface IdeaRepository {
     void guardar(Idea idea);
     Optional<Idea> buscarPorId(UUID id);
     List<Idea> listarPendientesPorPracticante(UUID practicanteId);
+    void eliminar(UUID id);
 }

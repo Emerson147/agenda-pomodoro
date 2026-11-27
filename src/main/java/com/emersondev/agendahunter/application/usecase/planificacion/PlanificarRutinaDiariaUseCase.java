@@ -2,6 +2,7 @@ package com.emersondev.agendahunter.application.usecase.planificacion;
 
 import com.emersondev.agendahunter.domain.exception.DomainException;
 import com.emersondev.agendahunter.domain.model.CalendarioSiembra;
+import com.emersondev.agendahunter.domain.model.EjecucionRutinaDiaria;
 import com.emersondev.agendahunter.domain.model.RutinaDiaria;
 import com.emersondev.agendahunter.domain.repository.CalendarioSiembraRepository;
 import com.emersondev.agendahunter.domain.repository.RutinaDiariaRepository;
@@ -29,9 +30,14 @@ public class PlanificarRutinaDiariaUseCase {
 
         planificacion.agregarRutinaDiaria(rutina);
 
-        rutina.setFaseDia(faseDia);
-        rutina.setHoraProgramada(horaProgramada);
-        rutinaRepository.guardar(rutina);
+        EjecucionRutinaDiaria ejecucion = rutinaRepository.buscarEjecucionDiaria(rutinaId, fecha)
+                .map(existente -> {
+                    existente.programar(faseDia, horaProgramada);
+                    return existente;
+                })
+                .orElseGet(() -> EjecucionRutinaDiaria.iniciar(rutinaId, practicanteId, fecha, faseDia, horaProgramada));
+
+        rutinaRepository.guardarEjecucionDiaria(ejecucion);
         calendarioSiembraRepository.guardar(planificacion);
     }
 }

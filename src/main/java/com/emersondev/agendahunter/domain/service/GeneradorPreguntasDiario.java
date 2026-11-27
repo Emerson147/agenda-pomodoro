@@ -1,9 +1,7 @@
 package com.emersondev.agendahunter.domain.service;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class GeneradorPreguntasDiario {
 
@@ -30,20 +28,15 @@ public class GeneradorPreguntasDiario {
             "¿Qué puedo hacer esta noche para que mi mañana sea más fácil?"
     );
 
-    private final Random random = new Random();
-
     public List<String> generarPreguntas() {
-        List<String> seleccionadas = new ArrayList<>();
-        
-        seleccionadas.add(seleccionarAlAzar(BANCO_PRODUCTIVIDAD));
-        seleccionadas.add(seleccionarAlAzar(BANCO_BIENESTAR));
-        seleccionadas.add(seleccionarAlAzar(BANCO_GRATITUD));
-        
-        return seleccionadas;
+        return List.of(
+                seleccionarAlAzar(BANCO_PRODUCTIVIDAD),
+                seleccionarAlAzar(BANCO_BIENESTAR),
+                seleccionarAlAzar(BANCO_GRATITUD)
+        );
     }
 
     private String seleccionarAlAzar(List<String> banco) {
-        int index = random.nextInt(banco.size());
-        return banco.get(index);
+        return banco.get(ThreadLocalRandom.current().nextInt(banco.size()));
     }
 }

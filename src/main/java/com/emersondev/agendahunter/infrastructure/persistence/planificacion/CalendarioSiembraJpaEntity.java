@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,32 +30,32 @@ public class CalendarioSiembraJpaEntity {
     @Column(nullable = false)
     private LocalDate fecha;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "planificacion_recordatorios",
             joinColumns = @JoinColumn(name = "planificacion_id"),
             inverseJoinColumns = @JoinColumn(name = "recordatorio_id")
     )
-    private List<RecordatorioJpaEntity> recordatorios;
-    
-    @ManyToMany(fetch = FetchType.EAGER)
+    private List<RecordatorioJpaEntity> recordatorios = new ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "planificacion_tareas_enfoque",
             joinColumns = @JoinColumn(name = "planificacion_id"),
             inverseJoinColumns = @JoinColumn(name = "tarea_enfoque_id")
     )
-    private List<TareaEnfoqueJpaEntity> tareasEnfoque;
-    
-    @ManyToMany(fetch = FetchType.EAGER)
+    private List<TareaEnfoqueJpaEntity> tareasEnfoque = new ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "planificacion_rutinas",
             joinColumns = @JoinColumn(name = "planificacion_id"),
             inverseJoinColumns = @JoinColumn(name = "rutina_id")
     )
-    private List<RutinaDiariaJpaEntity> rutinasDiarias;
+    private List<RutinaDiariaJpaEntity> rutinasDiarias = new ArrayList<>();
 
-    @OneToMany(mappedBy = "calendario", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    private List<ReflexionJpaEntity> reflexiones;
+    @OneToMany(mappedBy = "calendario", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ReflexionJpaEntity> reflexiones = new ArrayList<>();
 
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean diaCerrado = false;

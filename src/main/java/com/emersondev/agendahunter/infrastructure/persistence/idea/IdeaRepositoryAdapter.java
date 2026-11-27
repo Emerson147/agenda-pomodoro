@@ -36,10 +36,15 @@ public class IdeaRepositoryAdapter implements IdeaRepository {
 
     @Override
     public List<Idea> listarPendientesPorPracticante(UUID practicanteId) {
-        return jpaRepository.findByPracticanteIdAndProcesadaFalse(practicanteId)
+        return jpaRepository.findByPracticanteIdAndProcesadaFalseOrderByFechaCapturaDesc(practicanteId)
                 .stream()
                 .map(this::toDomain)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public void eliminar(UUID id) {
+        jpaRepository.deleteById(id);
     }
 
     private Idea toDomain(IdeaJpaEntity entity) {

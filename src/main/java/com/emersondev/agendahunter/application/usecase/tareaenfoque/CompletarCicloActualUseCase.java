@@ -3,13 +3,22 @@ package com.emersondev.agendahunter.application.usecase.tareaenfoque;
 import com.emersondev.agendahunter.domain.exception.DomainException;
 import com.emersondev.agendahunter.domain.model.TareaEnfoque;
 import com.emersondev.agendahunter.domain.repository.TareaEnfoqueRepository;
-import lombok.RequiredArgsConstructor;
 
+import java.time.Clock;
 import java.util.UUID;
 
-@RequiredArgsConstructor
 public class CompletarCicloActualUseCase {
     private final TareaEnfoqueRepository repository;
+    private final Clock clock;
+
+    public CompletarCicloActualUseCase(TareaEnfoqueRepository repository) {
+        this(repository, Clock.systemDefaultZone());
+    }
+
+    public CompletarCicloActualUseCase(TareaEnfoqueRepository repository, Clock clock) {
+        this.repository = repository;
+        this.clock = clock;
+    }
 
     public void ejecutar(UUID practicanteId, UUID id) {
         TareaEnfoque tarea = repository.buscarPorId(id)
@@ -17,7 +26,7 @@ public class CompletarCicloActualUseCase {
         if (!tarea.getPracticanteId().equals(practicanteId)) {
             throw DomainException.forbidden("No tienes permiso para completar el ciclo de esta tarea.");
         }
-        tarea.completarCicloActual();
+        tarea.completarCicloActual(clock);
         repository.guardar(tarea);
     }
 }

@@ -29,7 +29,7 @@ public class TareaEnfoqueJpaEntity {
     @Column(name = "pomodoros_estimados", nullable = false, columnDefinition = "integer default 1")
     private int pomodorosEstimados = 1;
     
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     @JoinColumn(name = "tarea_enfoque_id")
     @OrderBy("horaInicio ASC")
     private List<CicloEnfoqueJpaEntity> ciclos;

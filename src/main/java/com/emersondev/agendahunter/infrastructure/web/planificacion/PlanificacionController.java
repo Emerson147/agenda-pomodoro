@@ -1,15 +1,14 @@
 package com.emersondev.agendahunter.infrastructure.web.planificacion;
 
 import com.emersondev.agendahunter.application.usecase.planificacion.CerrarDiaUseCase;
+import com.emersondev.agendahunter.application.usecase.planificacion.DesplanificarItemUseCase;
+import com.emersondev.agendahunter.application.usecase.planificacion.ObtenerAgendaDiaUseCase;
+import com.emersondev.agendahunter.application.usecase.planificacion.ObtenerHistorialAgendaUseCase;
 import com.emersondev.agendahunter.application.usecase.planificacion.ObtenerPreguntasCierreUseCase;
 import com.emersondev.agendahunter.application.usecase.planificacion.PlanificarRecordatorioUseCase;
 import com.emersondev.agendahunter.application.usecase.planificacion.PlanificarRutinaDiariaUseCase;
 import com.emersondev.agendahunter.application.usecase.planificacion.PlanificarTareaEnfoqueUseCase;
-import com.emersondev.agendahunter.domain.model.CalendarioSiembra;
-import com.emersondev.agendahunter.domain.model.EstadoCiclo;
 import com.emersondev.agendahunter.domain.model.Reflexion;
-import com.emersondev.agendahunter.domain.model.TipoCiclo;
-import com.emersondev.agendahunter.domain.repository.CalendarioSiembraRepository;
 import com.emersondev.agendahunter.infrastructure.config.security.PracticanteUserDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +31,9 @@ public class PlanificacionController {
     private final PlanificarRutinaDiariaUseCase planificarRutinaDiariaUseCase;
     private final CerrarDiaUseCase cerrarDiaUseCase;
     private final ObtenerPreguntasCierreUseCase obtenerPreguntasCierreUseCase;
-    private final CalendarioSiembraRepository calendarioSiembraRepository;
+    private final ObtenerAgendaDiaUseCase obtenerAgendaDiaUseCase;
+    private final DesplanificarItemUseCase desplanificarItemUseCase;
+    private final ObtenerHistorialAgendaUseCase obtenerHistorialAgendaUseCase;
 
     @GetMapping("/preguntas-cierre")
     public ResponseEntity<List<String>> obtenerPreguntasCierre() {
@@ -88,6 +89,18 @@ public class PlanificacionController {
     }
 
     @Transactional
+    @DeleteMapping("/agenda/{fecha}/items/{tipo}/{itemId}")
+    public ResponseEntity<Void> desplanificarItem(
+            @PathVariable LocalDate fecha,
+            @PathVariable String tipo,
+            @PathVariable UUID itemId,
+            @AuthenticationPrincipal PracticanteUserDetails userDetails
+    ) {
+        desplanificarItemUseCase.ejecutar(userDetails.getPracticante().getId(), fecha, tipo, itemId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Transactional
     @PostMapping("/cerrar-dia")
     public ResponseEntity<Void> cerrarDia(
             @Valid @RequestBody CerrarDiaRequest req,
@@ -108,60 +121,23 @@ public class PlanificacionController {
             @PathVariable LocalDate fecha,
             @AuthenticationPrincipal PracticanteUserDetails userDetails
     ) {
-        UUID practicanteId = userDetails.getPracticante().getId();
-        CalendarioSiembra planificacion = calendarioSiembraRepository
-                .buscarPorPracticanteIdYFecha(practicanteId, fecha)
-                .orElse(null);
+        return obtenerAgendaDiaUseCase.ejecutar(userDetails.getPracticante().getId(), fecha)
+                .map(AgendaDTO::from)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
 
-        if (planificacion == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        AgendaDTO dto = new AgendaDTO();
-        dto.setPracticanteId(practicanteId);
-        dto.setFecha(fecha);
-        dto.setItems(new ArrayList<>());
-
-        planificacion.getRecordatorios().forEach(r -> {
-            AgendaItemDTO item = new AgendaItemDTO();
-            item.setId(r.getId());
-            item.setTitulo(r.getTitulo());
-            item.setTipo("RECORDATORIO");
-            item.setCompletado(r.isCompletado());
-            item.setFaseDia(r.getFaseDia());
-            item.setHoraProgramada(r.getHoraProgramada());
-            dto.getItems().add(item);
-        });
-
-        planificacion.getTareasEnfoque().forEach(t -> {
-            AgendaItemDTO item = new AgendaItemDTO();
-            item.setId(t.getId());
-            item.setTitulo(t.getTitulo());
-            item.setTipo("ENFOQUE");
-            item.setCompletado(t.isCompletado());
-            item.setFaseDia(t.getFaseDia());
-            item.setHoraProgramada(t.getHoraProgramada());
-            item.setPomodorosEstimados(t.getPomodorosEstimados());
-
-            long reales = t.getCiclos().stream()
-                    .filter(c -> c.getTipo() == TipoCiclo.ENFOQUE && c.getEstado() == EstadoCiclo.COMPLETADO)
-                    .count();
-            item.setPomodorosReales((int) reales);
-
-            dto.getItems().add(item);
-        });
-
-        planificacion.getRutinasDiarias().forEach(r -> {
-            AgendaItemDTO item = new AgendaItemDTO();
-            item.setId(r.getId());
-            item.setTitulo(r.getTitulo());
-            item.setTipo("RUTINA");
-            item.setCompletado(r.getSeriesCompletadas() >= r.getSeriesTotales());
-            item.setFaseDia(r.getFaseDia());
-            item.setHoraProgramada(r.getHoraProgramada());
-            dto.getItems().add(item);
-        });
-
-        return ResponseEntity.ok(dto);
+    @GetMapping("/historial")
+    public ResponseEntity<List<AgendaDTO>> obtenerHistorial(
+            @RequestParam LocalDate desde,
+            @RequestParam LocalDate hasta,
+            @AuthenticationPrincipal PracticanteUserDetails userDetails
+    ) {
+        List<AgendaDTO> historial = obtenerHistorialAgendaUseCase
+                .ejecutar(userDetails.getPracticante().getId(), desde, hasta)
+                .stream()
+                .map(AgendaDTO::from)
+                .toList();
+        return ResponseEntity.ok(historial);
     }
 }

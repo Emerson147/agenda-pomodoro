@@ -4,13 +4,22 @@ import com.emersondev.agendahunter.domain.exception.DomainException;
 import com.emersondev.agendahunter.domain.model.TareaEnfoque;
 import com.emersondev.agendahunter.domain.model.TipoCiclo;
 import com.emersondev.agendahunter.domain.repository.TareaEnfoqueRepository;
-import lombok.RequiredArgsConstructor;
 
+import java.time.Clock;
 import java.util.UUID;
 
-@RequiredArgsConstructor
 public class IniciarCicloUseCase {
     private final TareaEnfoqueRepository repository;
+    private final Clock clock;
+
+    public IniciarCicloUseCase(TareaEnfoqueRepository repository) {
+        this(repository, Clock.systemDefaultZone());
+    }
+
+    public IniciarCicloUseCase(TareaEnfoqueRepository repository, Clock clock) {
+        this.repository = repository;
+        this.clock = clock;
+    }
 
     public void ejecutar(UUID practicanteId, UUID id, int duracionMinutos, TipoCiclo tipo) {
         TareaEnfoque tarea = repository.buscarPorId(id)
@@ -18,7 +27,10 @@ public class IniciarCicloUseCase {
         if (!tarea.getPracticanteId().equals(practicanteId)) {
             throw DomainException.forbidden("No tienes permiso para iniciar un ciclo en esta tarea.");
         }
-        tarea.iniciarCiclo(duracionMinutos, tipo);
+        if (repository.existeCicloEnCursoParaPracticante(practicanteId)) {
+            throw DomainException.conflict("Ya tienes un ciclo Pomodoro en curso. Complétalo o interrúmpelo antes de iniciar otro.");
+        }
+        tarea.iniciarCiclo(duracionMinutos, tipo, clock);
         repository.guardar(tarea);
     }
 }
