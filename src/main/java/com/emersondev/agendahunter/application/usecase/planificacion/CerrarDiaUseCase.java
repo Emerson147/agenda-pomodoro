@@ -17,7 +17,7 @@ public class CerrarDiaUseCase {
 
     public void ejecutar(UUID practicanteId, LocalDate fecha, List<Reflexion> reflexiones) {
         CalendarioSiembra calendario = calendarioSiembraRepository.buscarPorPracticanteIdYFecha(practicanteId, fecha)
-                .orElseThrow(() -> new DomainException("No hay planificación para la fecha dada."));
+                .orElseThrow(() -> DomainException.notFound("No hay planificación para la fecha dada."));
 
         calendario.cerrarDia(reflexiones);
         calendarioSiembraRepository.guardar(calendario);

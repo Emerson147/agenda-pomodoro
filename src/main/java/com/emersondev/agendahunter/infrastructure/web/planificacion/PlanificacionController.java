@@ -1,22 +1,27 @@
 package com.emersondev.agendahunter.infrastructure.web.planificacion;
 
-import com.emersondev.agendahunter.application.usecase.planificacion.PlanificarRecordatorioUseCase;
-import com.emersondev.agendahunter.application.usecase.planificacion.PlanificarTareaEnfoqueUseCase;
-import com.emersondev.agendahunter.application.usecase.planificacion.PlanificarRutinaDiariaUseCase;
 import com.emersondev.agendahunter.application.usecase.planificacion.CerrarDiaUseCase;
 import com.emersondev.agendahunter.application.usecase.planificacion.ObtenerPreguntasCierreUseCase;
+import com.emersondev.agendahunter.application.usecase.planificacion.PlanificarRecordatorioUseCase;
+import com.emersondev.agendahunter.application.usecase.planificacion.PlanificarRutinaDiariaUseCase;
+import com.emersondev.agendahunter.application.usecase.planificacion.PlanificarTareaEnfoqueUseCase;
+import com.emersondev.agendahunter.domain.model.CalendarioSiembra;
+import com.emersondev.agendahunter.domain.model.EstadoCiclo;
+import com.emersondev.agendahunter.domain.model.Reflexion;
+import com.emersondev.agendahunter.domain.model.TipoCiclo;
+import com.emersondev.agendahunter.domain.repository.CalendarioSiembraRepository;
+import com.emersondev.agendahunter.infrastructure.config.security.PracticanteUserDetails;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.UUID;
-import java.util.List;
 import java.util.ArrayList;
-import java.util.stream.Collectors;
-import com.emersondev.agendahunter.domain.repository.CalendarioSiembraRepository;
-import com.emersondev.agendahunter.domain.model.CalendarioSiembra;
-import com.emersondev.agendahunter.domain.model.Reflexion;
+import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/planificacion")
@@ -34,41 +39,76 @@ public class PlanificacionController {
         return ResponseEntity.ok(obtenerPreguntasCierreUseCase.ejecutar());
     }
 
+    @Transactional
     @PostMapping("/recordatorio")
-    public ResponseEntity<Void> planificarRecordatorio(@RequestBody PlanificarRequest req) {
-        planificarRecordatorioUseCase.ejecutar(req.getPracticanteId(), req.getItemId(), req.getFecha(), req.getFaseDia(), req.getHoraProgramada());
+    public ResponseEntity<Void> planificarRecordatorio(
+            @Valid @RequestBody PlanificarRequest req,
+            @AuthenticationPrincipal PracticanteUserDetails userDetails
+    ) {
+        planificarRecordatorioUseCase.ejecutar(
+                userDetails.getPracticante().getId(),
+                req.getItemId(),
+                req.getFecha(),
+                req.getFaseDia(),
+                req.getHoraProgramada()
+        );
         return ResponseEntity.ok().build();
     }
-    
+
+    @Transactional
     @PostMapping("/enfoque")
-    public ResponseEntity<Void> planificarEnfoque(@RequestBody PlanificarRequest req) {
-        planificarTareaEnfoqueUseCase.ejecutar(req.getPracticanteId(), req.getItemId(), req.getFecha(), req.getFaseDia(), req.getHoraProgramada());
+    public ResponseEntity<Void> planificarEnfoque(
+            @Valid @RequestBody PlanificarRequest req,
+            @AuthenticationPrincipal PracticanteUserDetails userDetails
+    ) {
+        planificarTareaEnfoqueUseCase.ejecutar(
+                userDetails.getPracticante().getId(),
+                req.getItemId(),
+                req.getFecha(),
+                req.getFaseDia(),
+                req.getHoraProgramada()
+        );
         return ResponseEntity.ok().build();
     }
-    
+
+    @Transactional
     @PostMapping("/rutina")
-    public ResponseEntity<Void> planificarRutina(@RequestBody PlanificarRequest req) {
-        planificarRutinaDiariaUseCase.ejecutar(req.getPracticanteId(), req.getItemId(), req.getFecha(), req.getFaseDia(), req.getHoraProgramada());
+    public ResponseEntity<Void> planificarRutina(
+            @Valid @RequestBody PlanificarRequest req,
+            @AuthenticationPrincipal PracticanteUserDetails userDetails
+    ) {
+        planificarRutinaDiariaUseCase.ejecutar(
+                userDetails.getPracticante().getId(),
+                req.getItemId(),
+                req.getFecha(),
+                req.getFaseDia(),
+                req.getHoraProgramada()
+        );
         return ResponseEntity.ok().build();
     }
 
+    @Transactional
     @PostMapping("/cerrar-dia")
-    public ResponseEntity<Void> cerrarDia(@RequestBody CerrarDiaRequest req) {
-        List<Reflexion> reflexiones = req.getReflexiones() != null ? 
-            req.getReflexiones().stream()
+    public ResponseEntity<Void> cerrarDia(
+            @Valid @RequestBody CerrarDiaRequest req,
+            @AuthenticationPrincipal PracticanteUserDetails userDetails
+    ) {
+        List<Reflexion> reflexiones = req.getReflexiones() != null
+                ? req.getReflexiones().stream()
                 .map(dto -> new Reflexion(dto.getPregunta(), dto.getRespuesta()))
-                .collect(Collectors.toList()) 
-            : new ArrayList<>();
-            
-        cerrarDiaUseCase.ejecutar(req.getPracticanteId(), req.getFecha(), reflexiones);
+                .toList()
+                : new ArrayList<>();
+
+        cerrarDiaUseCase.ejecutar(userDetails.getPracticante().getId(), req.getFecha(), reflexiones);
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/agenda/{practicanteId}/{fecha}")
+    @GetMapping("/agenda/{fecha}")
     public ResponseEntity<AgendaDTO> obtenerAgenda(
-            @PathVariable UUID practicanteId,
-            @PathVariable LocalDate fecha) {
-            
+            @PathVariable LocalDate fecha,
+            @AuthenticationPrincipal PracticanteUserDetails userDetails
+    ) {
+        UUID practicanteId = userDetails.getPracticante().getId();
         CalendarioSiembra planificacion = calendarioSiembraRepository
                 .buscarPorPracticanteIdYFecha(practicanteId, fecha)
                 .orElse(null);
@@ -102,13 +142,12 @@ public class PlanificacionController {
             item.setFaseDia(t.getFaseDia());
             item.setHoraProgramada(t.getHoraProgramada());
             item.setPomodorosEstimados(t.getPomodorosEstimados());
-            
+
             long reales = t.getCiclos().stream()
-                .filter(c -> c.getTipo() == com.emersondev.agendahunter.domain.model.TipoCiclo.ENFOQUE && 
-                             c.getEstado() == com.emersondev.agendahunter.domain.model.EstadoCiclo.COMPLETADO)
-                .count();
+                    .filter(c -> c.getTipo() == TipoCiclo.ENFOQUE && c.getEstado() == EstadoCiclo.COMPLETADO)
+                    .count();
             item.setPomodorosReales((int) reales);
-            
+
             dto.getItems().add(item);
         });
 

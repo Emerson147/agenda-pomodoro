@@ -1,5 +1,6 @@
 package com.emersondev.agendahunter.infrastructure.persistence.tareaenfoque;
 import com.emersondev.agendahunter.domain.model.EstadoCiclo;
+import com.emersondev.agendahunter.domain.model.TipoCiclo;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -17,14 +18,21 @@ import java.util.UUID;
 public class CicloEnfoqueJpaEntity {
     @Id
     private UUID id;
+
+    @Column(name = "hora_inicio", nullable = false)
     private LocalDateTime horaInicio;
+
+    @Column(name = "hora_fin")
     private LocalDateTime horaFin;
+
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private EstadoCiclo estado;
     
-    @Column(name = "duracion_minutos")
+    @Column(name = "duracion_minutos", nullable = false)
     private int duracionMinutos;
     
     @Enumerated(EnumType.STRING)
-    private com.emersondev.agendahunter.domain.model.TipoCiclo tipo;
+    @Column(nullable = false, length = 50)
+    private TipoCiclo tipo;
 }

@@ -5,6 +5,7 @@ import com.emersondev.agendahunter.application.usecase.idea.ListarIdeasPendiente
 import com.emersondev.agendahunter.application.usecase.idea.ProcesarIdeaUseCase;
 import com.emersondev.agendahunter.domain.model.Idea;
 import com.emersondev.agendahunter.infrastructure.config.security.PracticanteUserDetails;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -27,7 +28,7 @@ public class IdeaController {
     private final ProcesarIdeaUseCase procesarIdeaUseCase;
 
     @PostMapping
-    public ResponseEntity<IdeaDTO> capturarIdea(@RequestBody CapturarIdeaRequest request, Authentication authentication) {
+    public ResponseEntity<IdeaDTO> capturarIdea(@Valid @RequestBody CapturarIdeaRequest request, Authentication authentication) {
         UUID practicanteId = extraerId(authentication);
         Idea nuevaIdea = capturarIdeaUseCase.ejecutar(practicanteId, request.getContenido());
         return ResponseEntity.status(HttpStatus.CREATED).body(IdeaDTO.from(nuevaIdea));

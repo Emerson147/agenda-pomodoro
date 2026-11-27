@@ -17,6 +17,6 @@ public class ObtenerPerfilUseCase {
     public Practicante ejecutar(UUID practicanteId) {
         log.info("Obteniendo perfil para el practicante: {}", practicanteId);
         return practicanteRepository.buscarPorId(practicanteId)
-                .orElseThrow(() -> new DomainException("No existe el practicante."));
+                .orElseThrow(() -> DomainException.notFound("No existe el practicante."));
     }
 }

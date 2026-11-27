@@ -1,5 +1,6 @@
 package com.emersondev.agendahunter.infrastructure.persistence.idea;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -20,8 +21,16 @@ import java.util.UUID;
 public class IdeaJpaEntity {
     @Id
     private UUID id;
+
+    @Column(name = "practicante_id", nullable = false)
     private UUID practicanteId;
+
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String contenido;
+
+    @Column(name = "fecha_captura", nullable = false)
     private LocalDateTime fechaCaptura;
+
+    @Column(nullable = false)
     private boolean procesada;
 }

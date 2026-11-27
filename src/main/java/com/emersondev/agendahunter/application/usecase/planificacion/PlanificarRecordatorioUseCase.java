@@ -17,17 +17,21 @@ public class PlanificarRecordatorioUseCase {
 
     public void ejecutar(UUID practicanteId, UUID recordatorioId, LocalDate fecha, String faseDia, String horaProgramada) {
         Recordatorio recordatorio = recordatorioRepository.buscarPorId(recordatorioId)
-                .orElseThrow(() -> new DomainException("No existe."));
+                .orElseThrow(() -> DomainException.notFound("Recordatorio no encontrado."));
 
-        recordatorio.setFaseDia(faseDia);
-        recordatorio.setHoraProgramada(horaProgramada);
-        recordatorioRepository.guardar(recordatorio);
+        if (!recordatorio.getPracticanteId().equals(practicanteId)) {
+            throw DomainException.forbidden("No tienes permiso para planificar este recordatorio.");
+        }
 
         CalendarioSiembra planificacion = calendarioSiembraRepository
                 .buscarPorPracticanteIdYFecha(practicanteId, fecha)
                 .orElseGet(() -> new CalendarioSiembra(practicanteId, fecha));
 
         planificacion.agregarRecordatorio(recordatorio);
+
+        recordatorio.setFaseDia(faseDia);
+        recordatorio.setHoraProgramada(horaProgramada);
+        recordatorioRepository.guardar(recordatorio);
         calendarioSiembraRepository.guardar(planificacion);
     }
 }

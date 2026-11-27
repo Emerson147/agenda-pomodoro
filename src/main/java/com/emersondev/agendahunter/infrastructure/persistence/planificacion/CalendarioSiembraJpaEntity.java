@@ -22,9 +22,11 @@ import java.util.UUID;
 public class CalendarioSiembraJpaEntity {
     @Id
     private UUID id;
-    
+
+    @Column(name = "practicante_id", nullable = false)
     private UUID practicanteId;
-    
+
+    @Column(nullable = false)
     private LocalDate fecha;
 
     @ManyToMany(fetch = FetchType.EAGER)

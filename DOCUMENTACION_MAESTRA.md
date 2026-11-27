@@ -74,12 +74,18 @@ El corazón del sistema. Aquí viven las reglas que hacen que Agenda Hunter sea 
 Es el usuario del sistema. Su responsabilidad es mantener el estado de disciplina. Estados clave: **Armonía Acumulada** y **Racha de Disciplina**.
 
 ### B. El Calendario de Siembra (`CalendarioSiembra.java`)
-Es la agenda del día. Impide que el practicante se sobrecargue validando el "Tridente".
+Es la agenda del día. Impide que el practicante se sobrecargue validando el "Tridente" y administra el cierre de la jornada (incluyendo el registro del diario).
 
 ### C. El Tridente de la Productividad (Tipos de Tareas)
 1. **Recordatorio (`Recordatorio.java`):** Tareas fugaces ("Comprar café"). *One-click*.
 2. **Tarea de Enfoque (`TareaEnfoque.java`):** Deep Work. Fraccionada en `CicloEnfoque` (Pomodoros). El backend es el árbitro del tiempo. El usuario inicia el ciclo y el servidor valida que transcurran los 25 min reales antes de permitir completarlo.
 3. **Rutina Diaria (`RutinaDiaria.java`):** "Daily Quest" innegociable. Se divide en "Series". Si termina el día y no se completan, se rompe la racha y se genera **Maleza**.
+
+### D. El Ritual de Cierre y Diario (`Reflexion.java`)
+La evolución del sistema hacia un diario. Al terminar el día (`CerrarDiaUseCase`), el practicante puede volcar sus pensamientos respondiendo preguntas clave. Esto descarga la carga cognitiva y sella el `CalendarioSiembra`, impidiendo nuevas modificaciones y convirtiendo la agenda en un registro histórico personal.
+
+### E. El Buzón de Ideas (`Idea.java`)
+Para proteger el *Deep Work*. Si durante un Pomodoro surge una idea o distracción, el practicante la captura rápido acá (`CapturarIdeaUseCase`). Queda pendiente (`procesada = false`) para ser revisada más tarde, evitando romper la concentración actual.
 
 ---
 

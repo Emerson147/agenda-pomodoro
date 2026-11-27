@@ -1,5 +1,6 @@
 package com.emersondev.agendahunter.infrastructure.persistence.practicante;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -24,8 +25,16 @@ import java.util.UUID;
 public class PracticanteJpaEntity {
     @Id
     private UUID id;
+
+    @Column(nullable = false)
     private String nombre;
+
+    @Column(nullable = false, unique = true)
     private String email;
+
+    @Column(nullable = false)
     private String password;
+
+    @Column(name = "zona_horaria", nullable = false)
     private String zonaHoraria;
 }

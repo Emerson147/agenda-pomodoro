@@ -4,8 +4,9 @@ import com.emersondev.agendahunter.infrastructure.config.security.PracticanteUse
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @Slf4j
@@ -21,7 +22,7 @@ public class AuthController {
             @Valid @RequestBody RegisterRequest request
     ) {
         log.info("REST request - Registro de nuevo usuario");
-        return ResponseEntity.ok(authService.register(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
     }
 
     @PostMapping("/login")
@@ -41,8 +42,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(Authentication authentication) {
-        PracticanteUserDetails userDetails = (PracticanteUserDetails) authentication.getPrincipal();
+    public ResponseEntity<Void> logout(@AuthenticationPrincipal PracticanteUserDetails userDetails) {
         authService.logout(userDetails.getPracticante().getId());
         log.info("REST request - Logout ejecutado");
         return ResponseEntity.noContent().build();

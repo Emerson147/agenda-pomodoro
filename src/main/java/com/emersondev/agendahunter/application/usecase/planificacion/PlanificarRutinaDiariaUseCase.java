@@ -17,17 +17,21 @@ public class PlanificarRutinaDiariaUseCase {
 
     public void ejecutar(UUID practicanteId, UUID rutinaId, LocalDate fecha, String faseDia, String horaProgramada) {
         RutinaDiaria rutina = rutinaRepository.buscarPorId(rutinaId)
-                .orElseThrow(() -> new DomainException("No existe."));
+                .orElseThrow(() -> DomainException.notFound("Rutina diaria no encontrada."));
 
-        rutina.setFaseDia(faseDia);
-        rutina.setHoraProgramada(horaProgramada);
-        rutinaRepository.guardar(rutina);
+        if (!rutina.getPracticanteId().equals(practicanteId)) {
+            throw DomainException.forbidden("No tienes permiso para planificar esta rutina.");
+        }
 
         CalendarioSiembra planificacion = calendarioSiembraRepository
                 .buscarPorPracticanteIdYFecha(practicanteId, fecha)
                 .orElseGet(() -> new CalendarioSiembra(practicanteId, fecha));
 
         planificacion.agregarRutinaDiaria(rutina);
+
+        rutina.setFaseDia(faseDia);
+        rutina.setHoraProgramada(horaProgramada);
+        rutinaRepository.guardar(rutina);
         calendarioSiembraRepository.guardar(planificacion);
     }
 }

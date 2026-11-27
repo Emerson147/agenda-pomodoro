@@ -16,19 +16,22 @@ public class PlanificarTareaEnfoqueUseCase {
     private final CalendarioSiembraRepository calendarioSiembraRepository;
 
     public void ejecutar(UUID practicanteId, UUID tareaId, LocalDate fecha, String faseDia, String horaProgramada) {
-
         TareaEnfoque tarea = enfoqueRepository.buscarPorId(tareaId)
-                .orElseThrow(() -> new DomainException("No existe."));
+                .orElseThrow(() -> DomainException.notFound("Tarea de enfoque no encontrada."));
 
-        tarea.setFaseDia(faseDia);
-        tarea.setHoraProgramada(horaProgramada);
-        enfoqueRepository.guardar(tarea);
+        if (!tarea.getPracticanteId().equals(practicanteId)) {
+            throw DomainException.forbidden("No tienes permiso para planificar esta tarea de enfoque.");
+        }
 
         CalendarioSiembra planificacion = calendarioSiembraRepository
                 .buscarPorPracticanteIdYFecha(practicanteId, fecha)
                 .orElseGet(() -> new CalendarioSiembra(practicanteId, fecha));
 
         planificacion.agregarTareaEnfoque(tarea);
+
+        tarea.setFaseDia(faseDia);
+        tarea.setHoraProgramada(horaProgramada);
+        enfoqueRepository.guardar(tarea);
         calendarioSiembraRepository.guardar(planificacion);
     }
 }

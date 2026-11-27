@@ -1,11 +1,17 @@
 package com.emersondev.agendahunter.infrastructure.web.planificacion;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
 import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
-import lombok.Data;
+
 @Data
 public class CerrarDiaRequest {
-    private UUID practicanteId;
+    @NotNull(message = "La fecha es obligatoria")
     private LocalDate fecha;
+
+    @Valid
     private List<ReflexionDTO> reflexiones;
 }

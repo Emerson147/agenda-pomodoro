@@ -1,4 +1,5 @@
 package com.emersondev.agendahunter.infrastructure.persistence.rutinadiaria;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -17,14 +18,22 @@ import java.util.UUID;
 public class RutinaDiariaJpaEntity {
     @Id
     private UUID id;
+
+    @Column(name = "practicante_id", nullable = false)
     private UUID practicanteId;
+
+    @Column(nullable = false)
     private String titulo;
+
+    @Column(name = "series_totales", nullable = false)
     private int seriesTotales;
+
+    @Column(name = "series_completadas", nullable = false)
     private int seriesCompletadas;
 
-    @jakarta.persistence.Column(name = "fase_dia")
+    @Column(name = "fase_dia", length = 50)
     private String faseDia;
 
-    @jakarta.persistence.Column(name = "hora_programada")
+    @Column(name = "hora_programada", length = 50)
     private String horaProgramada;
 }

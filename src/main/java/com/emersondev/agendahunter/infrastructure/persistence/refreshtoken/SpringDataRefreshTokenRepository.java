@@ -12,7 +12,7 @@ public interface SpringDataRefreshTokenRepository extends JpaRepository<RefreshT
 
     Optional<RefreshTokenJpaEntity> findByToken(String token);
 
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM RefreshTokenJpaEntity rt WHERE rt.practicante.id = :practicanteId")
     void deleteByPracticanteId(@Param("practicanteId") UUID practicanteId);
 }

@@ -1,4 +1,5 @@
 package com.emersondev.agendahunter.infrastructure.persistence.recordatorio;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -17,13 +18,19 @@ import java.util.UUID;
 public class RecordatorioJpaEntity {
     @Id
     private UUID id;
+
+    @Column(name = "practicante_id", nullable = false)
     private UUID practicanteId;
+
+    @Column(nullable = false)
     private String titulo;
+
+    @Column(nullable = false)
     private boolean completado;
 
-    @jakarta.persistence.Column(name = "fase_dia")
+    @Column(name = "fase_dia", length = 50)
     private String faseDia;
 
-    @jakarta.persistence.Column(name = "hora_programada")
+    @Column(name = "hora_programada", length = 50)
     private String horaProgramada;
 }

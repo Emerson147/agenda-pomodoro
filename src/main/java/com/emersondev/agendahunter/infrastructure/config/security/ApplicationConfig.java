@@ -13,6 +13,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.Locale;
+
 @Configuration
 @RequiredArgsConstructor
 public class ApplicationConfig {
@@ -21,7 +23,7 @@ public class ApplicationConfig {
 
     @Bean
     public UserDetailsService userDetailsService() {
-        return username -> practicanteRepository.buscarPorEmail(username)
+        return username -> practicanteRepository.buscarPorEmail(username.trim().toLowerCase(Locale.ROOT))
                 .map(PracticanteUserDetails::new)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
