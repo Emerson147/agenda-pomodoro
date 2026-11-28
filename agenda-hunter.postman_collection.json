@@ -1,597 +1,1535 @@
 {
-	"info": {
-		"_postman_id": "a9b8c7d6-e5f4-4321-8765-432187654321",
-		"name": "Agenda Hunter API (JWT Auth)",
-		"description": "Colección completa para probar el dominio de Agenda Hunter con autenticación JWT.",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-	},
-	"variable": [
-		{
-			"key": "baseUrl",
-			"value": "http://localhost:8080",
-			"type": "string"
-		},
-		{
-			"key": "jwtToken",
-			"value": "",
-			"type": "string"
-		},
-		{
-			"key": "practicanteId",
-			"value": "",
-			"type": "string"
-		},
-		{
-			"key": "recordatorioId",
-			"value": "",
-			"type": "string"
-		},
-		{
-			"key": "tareaEnfoqueId",
-			"value": "",
-			"type": "string"
-		},
-		{
-			"key": "rutinaId",
-			"value": "",
-			"type": "string"
-		}
-	],
-	"item": [
-		{
-			"name": "1. Autenticación (JWT)",
-			"item": [
-				{
-					"name": "Registro de Practicante",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"if (jsonData.token) {",
-									"    pm.collectionVariables.set('jwtToken', jsonData.token);",
-									"}"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nombre\": \"Emerson\",\n  \"email\": \"emerson@test.com\",\n  \"password\": \"123456\"\n}"
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/auth/registro",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"auth",
-								"registro"
-							]
-						}
-					}
-				},
-				{
-					"name": "Login",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"if (jsonData.token) {",
-									"    pm.collectionVariables.set('jwtToken', jsonData.token);",
-									"}"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"email\": \"emerson@test.com\",\n  \"password\": \"123456\"\n}"
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/auth/login",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"auth",
-								"login"
-							]
-						}
-					}
-				}
-			]
-		},
-		{
-			"name": "2. Practicante",
-			"item": [
-				{
-					"name": "Limpiar Maleza",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{jwtToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/practicantes/{{practicanteId}}/limpiar-maleza",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"practicantes",
-								"{{practicanteId}}",
-								"limpiar-maleza"
-							]
-						}
-					}
-				}
-			]
-		},
-		{
-			"name": "3. Recordatorios",
-			"item": [
-				{
-					"name": "Crear Recordatorio",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{jwtToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"practicanteId\": \"{{practicanteId}}\",\n  \"titulo\": \"Comprar café\"\n}"
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/v1/recordatorios",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"v1",
-								"recordatorios"
-							]
-						}
-					}
-				},
-				{
-					"name": "Completar Recordatorio",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{jwtToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/v1/recordatorios/{{recordatorioId}}/completar",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"v1",
-								"recordatorios",
-								"{{recordatorioId}}",
-								"completar"
-							]
-						}
-					}
-				}
-			]
-		},
-		{
-			"name": "4. Tareas de Enfoque (Deep Work)",
-			"item": [
-				{
-					"name": "Crear Tarea de Enfoque",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{jwtToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"practicanteId\": \"{{practicanteId}}\",\n  \"titulo\": \"Programar módulo de arquitectura\"\n}"
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/v1/tareas-enfoque",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"v1",
-								"tareas-enfoque"
-							]
-						}
-					}
-				},
-				{
-					"name": "Iniciar Ciclo (Pomodoro)",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{jwtToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/v1/tareas-enfoque/{{tareaEnfoqueId}}/iniciar-ciclo",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"v1",
-								"tareas-enfoque",
-								"{{tareaEnfoqueId}}",
-								"iniciar-ciclo"
-							]
-						}
-					}
-				},
-				{
-					"name": "Completar Ciclo",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{jwtToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/v1/tareas-enfoque/{{tareaEnfoqueId}}/completar-ciclo",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"v1",
-								"tareas-enfoque",
-								"{{tareaEnfoqueId}}",
-								"completar-ciclo"
-							]
-						}
-					}
-				}
-			]
-		},
-		{
-			"name": "5. Rutinas Diarias (Daily Quests)",
-			"item": [
-				{
-					"name": "Crear Rutina Diaria",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{jwtToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"practicanteId\": \"{{practicanteId}}\",\n  \"titulo\": \"Hacer flexiones\",\n  \"seriesTotales\": 3\n}"
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/v1/rutinas",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"v1",
-								"rutinas"
-							]
-						}
-					}
-				},
-				{
-					"name": "Marcar Serie Completada",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{jwtToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/v1/rutinas/{{rutinaId}}/marcar-serie",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"v1",
-								"rutinas",
-								"{{rutinaId}}",
-								"marcar-serie"
-							]
-						}
-					}
-				}
-			]
-		},
-		{
-			"name": "6. Planificación (Calendario de Siembra)",
-			"item": [
-				{
-					"name": "Planificar Recordatorio",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{jwtToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"practicanteId\": \"{{practicanteId}}\",\n  \"itemId\": \"{{recordatorioId}}\",\n  \"fecha\": \"2026-08-05\",\n  \"faseDia\": \"MAÑANA\",\n  \"horaProgramada\": \"09:00\"\n}"
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/v1/planificacion/recordatorio",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"v1",
-								"planificacion",
-								"recordatorio"
-							]
-						}
-					}
-				},
-				{
-					"name": "Planificar Enfoque",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{jwtToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"practicanteId\": \"{{practicanteId}}\",\n  \"itemId\": \"{{tareaEnfoqueId}}\",\n  \"fecha\": \"2026-08-05\",\n  \"faseDia\": \"TARDE\",\n  \"horaProgramada\": \"14:00\"\n}"
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/v1/planificacion/enfoque",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"v1",
-								"planificacion",
-								"enfoque"
-							]
-						}
-					}
-				},
-				{
-					"name": "Planificar Rutina",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{jwtToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"practicanteId\": \"{{practicanteId}}\",\n  \"itemId\": \"{{rutinaId}}\",\n  \"fecha\": \"2026-08-05\",\n  \"faseDia\": \"NOCHE\",\n  \"horaProgramada\": \"20:00\"\n}"
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/v1/planificacion/rutina",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"v1",
-								"planificacion",
-								"rutina"
-							]
-						}
-					}
-				},
-				{
-					"name": "Obtener Agenda del Día",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{jwtToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/v1/planificacion/agenda/{{practicanteId}}/2026-08-05",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"v1",
-								"planificacion",
-								"agenda",
-								"{{practicanteId}}",
-								"2026-08-05"
-							]
-						}
-					}
-				},
-				{
-					"name": "Cerrar Día",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{jwtToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"practicanteId\": \"{{practicanteId}}\",\n  \"fecha\": \"2026-08-05\"\n}"
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/v1/planificacion/cerrar-dia",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"v1",
-								"planificacion",
-								"cerrar-dia"
-							]
-						}
-					}
-				}
-			]
-		}
-	]
+  "info": {
+    "_postman_id": "a9b8c7d6-e5f4-4321-8765-432187654321",
+    "name": "Agenda Hunter API (Zen Edition - Full E2E)",
+    "description": "Colección completa importable en Bruno y Postman. Incluye captura automática de tokens e IDs, auto-refresh del access token antes de expirar y pruebas de seguridad/Anti-IDOR.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwtToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Auto-refresh silencioso si el access token vence en menos de 60s",
+          "const url = pm.request.url.toString();",
+          "const isAuthEndpoint = url.includes('/api/auth/registro') || url.includes('/api/auth/login') || url.includes('/api/auth/refresh');",
+          "const refreshToken = pm.collectionVariables.get('refreshToken');",
+          "const expiresAt = Number(pm.collectionVariables.get('tokenExpiresAt') || 0);",
+          "const now = Date.now();",
+          "",
+          "if (!isAuthEndpoint && refreshToken && expiresAt > 0 && now >= (expiresAt - 60000)) {",
+          "    const baseUrl = pm.collectionVariables.get('baseUrl') || 'http://localhost:8080';",
+          "    pm.sendRequest({",
+          "        url: baseUrl + '/api/auth/refresh',",
+          "        method: 'POST',",
+          "        header: { 'Content-Type': 'application/json' },",
+          "        body: {",
+          "            mode: 'raw',",
+          "            raw: JSON.stringify({ refreshToken: refreshToken })",
+          "        }",
+          "    }, function (err, res) {",
+          "        if (!err && res && res.code === 200) {",
+          "            const data = res.json();",
+          "            if (data.token) {",
+          "                pm.collectionVariables.set('jwtToken', data.token);",
+          "                pm.collectionVariables.set('tokenExpiresAt', String(Date.now() + 14 * 60 * 1000));",
+          "            }",
+          "            if (data.refreshToken) {",
+          "                pm.collectionVariables.set('refreshToken', data.refreshToken);",
+          "            }",
+          "        }",
+          "    });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "email", "value": "emerson@test.com", "type": "string" },
+    { "key": "password", "value": "Hunter2026!", "type": "string" },
+    { "key": "emailB", "value": "usuario.b@test.com", "type": "string" },
+    { "key": "fechaHoy", "value": "2026-11-27", "type": "string" },
+    { "key": "fechaManana", "value": "2026-11-28", "type": "string" },
+    { "key": "fechaDesde", "value": "2026-11-20", "type": "string" },
+    { "key": "jwtToken", "value": "", "type": "string" },
+    { "key": "refreshToken", "value": "", "type": "string" },
+    { "key": "tokenExpiresAt", "value": "0", "type": "string" },
+    { "key": "jwtTokenB", "value": "", "type": "string" },
+    { "key": "recordatorioId", "value": "", "type": "string" },
+    { "key": "tareaEnfoqueId", "value": "", "type": "string" },
+    { "key": "tareaEnfoqueId2", "value": "", "type": "string" },
+    { "key": "rutinaId", "value": "", "type": "string" },
+    { "key": "ideaId", "value": "", "type": "string" },
+    { "key": "ideaConvertirId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación (JWT + Refresh)",
+      "item": [
+        {
+          "name": "1.1 Registro Practicante A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Registro OK (201) o ya existente (409)', function () {",
+                  "    pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('jwtToken', data.token);",
+                  "    pm.collectionVariables.set('refreshToken', data.refreshToken);",
+                  "    pm.collectionVariables.set('tokenExpiresAt', String(Date.now() + 14 * 60 * 1000));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Emerson\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "registro"]
+            }
+          }
+        },
+        {
+          "name": "1.2 Login Practicante A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login 200 OK', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('jwtToken', data.token);",
+                  "pm.collectionVariables.set('refreshToken', data.refreshToken);",
+                  "pm.collectionVariables.set('tokenExpiresAt', String(Date.now() + 14 * 60 * 1000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "1.3 Refresh Token (Rotación)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Refresh 200 OK', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('jwtToken', data.token);",
+                  "pm.collectionVariables.set('refreshToken', data.refreshToken);",
+                  "pm.collectionVariables.set('tokenExpiresAt', String(Date.now() + 14 * 60 * 1000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "1.4 Registro Usuario B (Test Anti-IDOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Registro B OK (201 o 409)', function () {",
+                  "    pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('jwtTokenB', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Usuario B\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "registro"]
+            }
+          }
+        },
+        {
+          "name": "1.5 Login Usuario B (Test Anti-IDOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login B 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('jwtTokenB', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Perfil (/api/practicantes)",
+      "item": [
+        {
+          "name": "2.1 Obtener Mi Perfil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Perfil 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/practicantes/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "practicantes", "me"]
+            }
+          }
+        },
+        {
+          "name": "2.2 Actualizar Perfil (Zona Horaria Inválida -> 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TZ inválida devuelve 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"zonaHoraria\": \"America/Peru/Lima\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/practicantes/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "practicantes", "me"]
+            }
+          }
+        },
+        {
+          "name": "2.3 Actualizar Perfil (Válido -> 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Perfil actualizado 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Emerson Dev\",\n  \"zonaHoraria\": \"America/Lima\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/practicantes/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "practicantes", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Recordatorios (CRUD)",
+      "item": [
+        {
+          "name": "3.1 Crear Recordatorio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Recordatorio creado 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('recordatorioId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Comprar café\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/recordatorios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "recordatorios"]
+            }
+          }
+        },
+        {
+          "name": "3.2 Listar Recordatorios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Listar 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/recordatorios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "recordatorios"]
+            }
+          }
+        },
+        {
+          "name": "3.3 Editar Recordatorio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Editar 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Comprar café de especialidad\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/recordatorios/{{recordatorioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "recordatorios", "{{recordatorioId}}"]
+            }
+          }
+        },
+        {
+          "name": "3.4 Completar Recordatorio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Completar 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/recordatorios/{{recordatorioId}}/completar",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "recordatorios", "{{recordatorioId}}", "completar"]
+            }
+          }
+        },
+        {
+          "name": "3.5 Completar Recordatorio Doble (Conflict -> 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Doble completado devuelve 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/recordatorios/{{recordatorioId}}/completar",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "recordatorios", "{{recordatorioId}}", "completar"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Tareas de Enfoque y Pomodoro",
+      "item": [
+        {
+          "name": "4.1 Crear Tarea de Enfoque",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tarea creada 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('tareaEnfoqueId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Implementar módulo Pomodoro\",\n  \"pomodorosEstimados\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque"]
+            }
+          }
+        },
+        {
+          "name": "4.2 Crear Segunda Tarea (Test concurrencia)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Segunda tarea creada 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('tareaEnfoqueId2', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Revisar PRs\",\n  \"pomodorosEstimados\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque"]
+            }
+          }
+        },
+        {
+          "name": "4.3 Listar Tareas de Enfoque",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Listar tareas 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque"]
+            }
+          }
+        },
+        {
+          "name": "4.4 Editar Tarea de Enfoque",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Editar tarea 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Implementar módulo Pomodoro v2\",\n  \"pomodorosEstimados\": 3\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque/{{tareaEnfoqueId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque", "{{tareaEnfoqueId}}"]
+            }
+          }
+        },
+        {
+          "name": "4.5 Iniciar Ciclo Pomodoro (25 min)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Ciclo iniciado 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracionMinutos\": 25,\n  \"tipo\": \"ENFOQUE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque/{{tareaEnfoqueId}}/iniciar-ciclo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque", "{{tareaEnfoqueId}}", "iniciar-ciclo"]
+            }
+          }
+        },
+        {
+          "name": "4.6 Consultar Ciclo Activo (F5-safe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Ciclo activo 200 OK con segundosRestantes', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().segundosRestantes).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque/ciclo-activo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque", "ciclo-activo"]
+            }
+          }
+        },
+        {
+          "name": "4.7 Iniciar Ciclo Simultáneo en Otra Tarea (Conflict -> 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Ciclo concurrente bloqueado con 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracionMinutos\": 25,\n  \"tipo\": \"ENFOQUE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque/{{tareaEnfoqueId2}}/iniciar-ciclo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque", "{{tareaEnfoqueId2}}", "iniciar-ciclo"]
+            }
+          }
+        },
+        {
+          "name": "4.8 Completar Ciclo Antes de Tiempo (Bad Request -> 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Completar prematuro devuelve 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque/{{tareaEnfoqueId}}/completar-ciclo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque", "{{tareaEnfoqueId}}", "completar-ciclo"]
+            }
+          }
+        },
+        {
+          "name": "4.9 Eliminar Tarea con Ciclo Activo (Conflict -> 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('No permite eliminar con ciclo activo (409)', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque/{{tareaEnfoqueId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque", "{{tareaEnfoqueId}}"]
+            }
+          }
+        },
+        {
+          "name": "4.10 Interrumpir Ciclo Activo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Interrumpir 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque/{{tareaEnfoqueId}}/interrumpir-ciclo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque", "{{tareaEnfoqueId}}", "interrumpir-ciclo"]
+            }
+          }
+        },
+        {
+          "name": "4.11 Consultar Ciclo Activo (Sin ciclo -> 204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sin ciclo activo devuelve 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque/ciclo-activo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque", "ciclo-activo"]
+            }
+          }
+        },
+        {
+          "name": "4.12 Completar Tarea de Enfoque",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tarea completada 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque/{{tareaEnfoqueId}}/completar",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque", "{{tareaEnfoqueId}}", "completar"]
+            }
+          }
+        },
+        {
+          "name": "4.13 Eliminar Segunda Tarea (Cleanup -> 204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Eliminada 204 No Content', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque/{{tareaEnfoqueId2}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque", "{{tareaEnfoqueId2}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Rutinas Diarias (Progreso por Día)",
+      "item": [
+        {
+          "name": "5.1 Crear Rutina Diaria (2 series)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rutina creada 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('rutinaId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Hacer flexiones\",\n  \"seriesTotales\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rutinas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rutinas"]
+            }
+          }
+        },
+        {
+          "name": "5.2 Listar Rutinas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Listar rutinas 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rutinas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rutinas"]
+            }
+          }
+        },
+        {
+          "name": "5.3 Editar Rutina",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Editar rutina 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Flexiones de pecho\",\n  \"seriesTotales\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rutinas/{{rutinaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rutinas", "{{rutinaId}}"]
+            }
+          }
+        },
+        {
+          "name": "5.4 Marcar Serie 1/2 (Hoy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Serie 1/2 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rutinas/{{rutinaId}}/marcar-serie?fecha={{fechaHoy}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rutinas", "{{rutinaId}}", "marcar-serie"],
+              "query": [{ "key": "fecha", "value": "{{fechaHoy}}" }]
+            }
+          }
+        },
+        {
+          "name": "5.5 Marcar Serie 2/2 (Hoy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Serie 2/2 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rutinas/{{rutinaId}}/marcar-serie?fecha={{fechaHoy}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rutinas", "{{rutinaId}}", "marcar-serie"],
+              "query": [{ "key": "fecha", "value": "{{fechaHoy}}" }]
+            }
+          }
+        },
+        {
+          "name": "5.6 Marcar Serie Extra Hoy (Conflict -> 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Serie extra hoy devuelve 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rutinas/{{rutinaId}}/marcar-serie?fecha={{fechaHoy}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rutinas", "{{rutinaId}}", "marcar-serie"],
+              "query": [{ "key": "fecha", "value": "{{fechaHoy}}" }]
+            }
+          }
+        },
+        {
+          "name": "5.7 Marcar Serie 1/2 Mañana (Independiente -> 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Día siguiente independiente 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rutinas/{{rutinaId}}/marcar-serie?fecha={{fechaManana}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rutinas", "{{rutinaId}}", "marcar-serie"],
+              "query": [{ "key": "fecha", "value": "{{fechaManana}}" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Planificación, Agenda y Diario",
+      "item": [
+        {
+          "name": "6.1 Obtener Preguntas de Cierre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('3 preguntas 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().length).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/planificacion/preguntas-cierre",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "planificacion", "preguntas-cierre"]
+            }
+          }
+        },
+        {
+          "name": "6.2 Planificar Recordatorio (Hoy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Planificar recordatorio 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{recordatorioId}}\",\n  \"fecha\": \"{{fechaHoy}}\",\n  \"faseDia\": \"MANANA\",\n  \"horaProgramada\": \"09:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/planificacion/recordatorio",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "planificacion", "recordatorio"]
+            }
+          }
+        },
+        {
+          "name": "6.3 Planificar Tarea Enfoque (Hoy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Planificar enfoque 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{tareaEnfoqueId}}\",\n  \"fecha\": \"{{fechaHoy}}\",\n  \"faseDia\": \"TARDE\",\n  \"horaProgramada\": \"14:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/planificacion/enfoque",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "planificacion", "enfoque"]
+            }
+          }
+        },
+        {
+          "name": "6.4 Planificar Rutina (Hoy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Planificar rutina 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{rutinaId}}\",\n  \"fecha\": \"{{fechaHoy}}\",\n  \"faseDia\": \"NOCHE\",\n  \"horaProgramada\": \"20:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/planificacion/rutina",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "planificacion", "rutina"]
+            }
+          }
+        },
+        {
+          "name": "6.5 Obtener Agenda del Día",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Agenda 200 OK con diaCerrado=false', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().diaCerrado).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/planificacion/agenda/{{fechaHoy}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "planificacion", "agenda", "{{fechaHoy}}"]
+            }
+          }
+        },
+        {
+          "name": "6.6 Desplanificar Recordatorio (Hoy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Desplanificado 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/planificacion/agenda/{{fechaHoy}}/items/RECORDATORIO/{{recordatorioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "planificacion", "agenda", "{{fechaHoy}}", "items", "RECORDATORIO", "{{recordatorioId}}"]
+            }
+          }
+        },
+        {
+          "name": "6.7 Cerrar Día con Reflexiones",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Día cerrado 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"{{fechaHoy}}\",\n  \"reflexiones\": [\n    {\n      \"pregunta\": \"¿Qué logré hoy?\",\n      \"respuesta\": \"Validé el backend completo en Bruno\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/planificacion/cerrar-dia",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "planificacion", "cerrar-dia"]
+            }
+          }
+        },
+        {
+          "name": "6.8 Planificar en Día Cerrado (Conflict -> 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Día cerrado bloquea cambios (409)', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{recordatorioId}}\",\n  \"fecha\": \"{{fechaHoy}}\",\n  \"faseDia\": \"NOCHE\",\n  \"horaProgramada\": \"22:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/planificacion/recordatorio",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "planificacion", "recordatorio"]
+            }
+          }
+        },
+        {
+          "name": "6.9 Consultar Historial / Diario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Historial 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/planificacion/historial?desde={{fechaDesde}}&hasta={{fechaHoy}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "planificacion", "historial"],
+              "query": [
+                { "key": "desde", "value": "{{fechaDesde}}" },
+                { "key": "hasta", "value": "{{fechaHoy}}" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Buzón de Ideas",
+      "item": [
+        {
+          "name": "7.1 Capturar Idea 1 (Procesar / Eliminar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Idea 1 creada 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('ideaId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contenido\": \"Investigar notificaciones push para Pomodoro\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ideas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ideas"]
+            }
+          }
+        },
+        {
+          "name": "7.2 Capturar Idea 2 (Convertir a Tarea)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Idea 2 creada 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('ideaConvertirId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contenido\": \"Armar interceptor HTTP en Angular para silent refresh\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ideas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ideas"]
+            }
+          }
+        },
+        {
+          "name": "7.3 Listar Ideas Pendientes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Pendientes 200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ideas/pendientes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ideas", "pendientes"]
+            }
+          }
+        },
+        {
+          "name": "7.4 Convertir Idea 2 en Tarea de Enfoque",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Idea convertida 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    pm.expect(pm.response.json().tipo).to.eql('ENFOQUE');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ENFOQUE\",\n  \"pomodorosEstimados\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ideas/{{ideaConvertirId}}/convertir",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ideas", "{{ideaConvertirId}}", "convertir"]
+            }
+          }
+        },
+        {
+          "name": "7.5 Procesar Idea 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Idea procesada 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ideas/{{ideaId}}/procesar",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ideas", "{{ideaId}}", "procesar"]
+            }
+          }
+        },
+        {
+          "name": "7.6 Eliminar Idea 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Idea eliminada 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ideas/{{ideaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ideas", "{{ideaId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Seguridad, Anti-IDOR y Logout",
+      "item": [
+        {
+          "name": "8.1 JWT Inválido -> 401 (NO 500)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('JWT corrupto devuelve 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "token.invalido.aqui", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/practicantes/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "practicantes", "me"]
+            }
+          }
+        },
+        {
+          "name": "8.2 Logout Anónimo -> 401 (NO 500)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logout sin token devuelve 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            }
+          }
+        },
+        {
+          "name": "8.3 IDOR: Usuario B intenta editar Tarea de A -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('IDOR bloqueado con 403 Forbidden', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{jwtTokenB}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Intento IDOR\",\n  \"pomodorosEstimados\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tareas-enfoque/{{tareaEnfoqueId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tareas-enfoque", "{{tareaEnfoqueId}}"]
+            }
+          }
+        },
+        {
+          "name": "8.4 IDOR: Usuario B intenta borrar Rutina de A -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('IDOR delete bloqueado con 403 Forbidden', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{jwtTokenB}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rutinas/{{rutinaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rutinas", "{{rutinaId}}"]
+            }
+          }
+        },
+        {
+          "name": "8.5 Logout Practicante A (Revoca Refresh Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logout 204 No Content', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            }
+          }
+        },
+        {
+          "name": "8.6 Refresh Tras Logout -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Refresh revocado devuelve 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "refresh"]
+            }
+          }
+        }
+      ]
+    }
+  ]
 }
