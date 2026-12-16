@@ -1,0 +1,10 @@
+target/
+.git/
+.gitignore
+.idea/
+.pi-subagents/
+*.iml
+*.md
+*.sh
+*.postman_collection.json
+docker-compose.yml
